@@ -1,0 +1,60 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add clothing item</title>
+  <link rel="stylesheet" href="./styles/add-overlay.css" />
+</head>
+<body>
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="title">
+    <header class="heading">
+      <div><h1 id="title">ADD CLOTHING</h1><p class="subheading">Enter the details for your item.</p></div>
+      <button class="close" type="button" aria-label="Close">×</button>
+    </header>
+    <form id="item-form">
+      <label>IMAGE<input name="image" type="file" accept="image/*" /></label>
+      <div class="fields">
+        <label>CLOTHING NAME<input name="name" type="text" placeholder="e.g. Oxford shirt" required /></label>
+        <label>BRAND<input name="brand" type="text" placeholder="e.g. Novo" /></label>
+        <label>CATEGORY<select name="category" required><option value="">Choose a category</option><option>T-SHIRTS</option><option>HOODIES</option><option>PANTS</option><option>UNDERGARMENTS</option><option>SHIRTS</option><option>BLAZERS</option><option>TROUSERS</option><option>BAGS</option><option>BELTS</option><option>JEWELRY</option><option>OTHER</option></select></label>
+        <label>SIZE<input name="size" type="text" placeholder="e.g. M, 32, One size" /></label>
+        <label>COLOR<input name="color" type="text" placeholder="e.g. Black" /></label>
+        <label>QUANTITY<input name="quantity" type="number" min="1" step="1" value="1" required /></label>
+      </div>
+      <p id="form-error" role="alert" hidden>Could not save the item. Please try again.</p>
+      <div class="actions"><button type="button" class="cancel">CANCEL</button><button class="save" type="submit">ADD ITEM</button></div>
+    </form>
+  </section>
+  <script>
+    const form = document.querySelector('#item-form');
+    const closeButtons = document.querySelectorAll('.close, .cancel');
+    function closeOverlay() { parent.postMessage({ type: 'novo:add-overlay:close' }, '*'); }
+    closeButtons.forEach((button) => button.addEventListener('click', closeOverlay));
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeOverlay(); });
+    document.body.addEventListener('click', (event) => { if (event.target === document.body) closeOverlay(); });
+    window.addEventListener('message', (event) => {
+      if (event.source !== parent || event.data?.type !== 'novo:add-overlay:open') return;
+      form.reset();
+      form.querySelector('[name="quantity"]').value = 1;
+      form.querySelector('[name="name"]').focus();
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const image = data.get('image');
+      parent.postMessage({ type: 'novo:item-added', item: { name: data.get('name').trim(), brand: data.get('brand').trim(), category: data.get('category'), size: data.get('size').trim(), color: data.get('color').trim(), quantity: Number(data.get('quantity')), image: image && image.size ? image : null, imageName: image?.name || '' } }, '*');
+
+    });
+    window.addEventListener('message', (event) => {
+      if (event.source === parent && event.data?.type === 'novo:add-overlay:error') {
+        document.querySelector('#form-error').hidden = false;
+      }
+    });  </script>
+</body>
+</html>
+
+
+
+
+
